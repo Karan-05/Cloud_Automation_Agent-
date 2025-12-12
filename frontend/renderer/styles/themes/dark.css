@@ -1,0 +1,65 @@
+/* Dark Theme - Primary theme for Cloud Console Manager */
+
+.theme-dark {
+	--background: #0f0f0f;
+	--surface: #1a1a1a;
+	--surface-hover: #222222;
+	--border: #2a2a2a;
+	--border-hover: #3a3a3a;
+
+	--primary: #3b82f6;
+	--primary-hover: #2563eb;
+	--primary-light: #60a5fa;
+
+	--success: #22c55e;
+	--success-hover: #16a34a;
+	--success-light: #4ade80;
+
+	--warning: #eab308;
+	--warning-hover: #ca8a04;
+	--warning-light: #fbbf24;
+
+	--error: #ef4444;
+	--error-hover: #dc2626;
+	--error-light: #f87171;
+
+	--text-primary: #ffffff;
+	--text-secondary: #9ca3af;
+	--text-tertiary: #6b7280;
+
+	--shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+	--shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+	--shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+	--shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+/* Message type specific colors */
+.theme-dark .message-user {
+	--message-bg: #1e3a5f;
+	--message-border: #3b82f6;
+}
+
+.theme-dark .message-agent-thinking {
+	--message-bg: #1f1f1f;
+	--message-border: transparent;
+}
+
+.theme-dark .message-agent-action {
+	--message-bg: #2d2a1f;
+	--message-border: #eab308;
+}
+
+.theme-dark .message-agent-response {
+	--message-bg: #1f2d1f;
+	--message-border: #22c55e;
+}
+
+.theme-dark .message-error {
+	--message-bg: #2d1f1f;
+	--message-border: #ef4444;
+}
+
+.theme-dark .message-system {
+	--message-bg: #1a1a1a;
+	--message-border: #2a2a2a;
+}

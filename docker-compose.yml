@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      DJANGO_CSRF_TRUSTED_ORIGINS: http://localhost:3000,http://frontend:3000
+      AGENT_USE_MOCK: "false"
+      SECRET_REDACT_HINTS: password,secret,api_key
+      DJANGO_DB_PATH: /data/db.sqlite3
+      MEDIA_ROOT: /data/storage
+      SCREENSHOTS_DIR: /data/storage/screenshots
+      BROWSER_PROFILE_DIR: /data/storage/profiles
+      BROWSER_COOKIES_DIR: /data/storage/cookies
+    volumes:
+      - backend-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:8000
+      NEXT_PUBLIC_WS_URL: ws://backend:8000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  backend-data:
