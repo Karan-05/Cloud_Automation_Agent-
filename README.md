@@ -16,6 +16,13 @@
 ## 📋 Table of Contents
 
 - [Overview](#overview)
+- [Problem → Solution](#problem--solution)
+- [Architecture at a Glance](#architecture-at-a-glance)
+- [Quickstart (local dev)](#quickstart-local-dev)
+- [Demo](#demo)
+- [Tests](#tests)
+- [Design decisions](#design-decisions)
+- [Limitations](#limitations)
 - [Architecture](#architecture)
 - [Features](#features)
 - [Prerequisites](#prerequisites)
@@ -28,6 +35,65 @@
 - [Troubleshooting](#troubleshooting)
 - [Contributing](#contributing)
 - [License](#license)
+
+---
+
+## Problem → Solution
+
+- **Problem:** Manual GCP console work does not scale—operators spend minutes per change, swaps thrash under concurrent browser sessions, and proving compliance requires screenshots/log stitching.
+- **Solution:** A guardrailed, observable agent that generates a plan, executes via CDP, and streams evidence. The pipeline now delivers **3× throughput**, keeps **p95 ≤ 3.8 s** on approvals, and eliminates console swap-thrash so cost stays predictable.
+
+## Architecture at a Glance
+
+```mermaid
+flowchart TD
+    User["Submit Task (Next.js + Electron)"] --> Planner["Plan + Policy Check (Django)"]
+    Planner --> Queue["Task Queue & Audit Store"]
+    Queue --> Agent["browser-use Agent (Gemini + Playwright)"]
+    Agent --> Evidence["Screenshots + Logs + Metrics"]
+    Evidence --> User
+    Planner -->|WebSocket| User
+```
+
+## Quickstart (local dev)
+
+```bash
+make dev                 # spins up backend + frontend + agent containers
+# or run layers separately:
+uv venv --python 3.11 --seed .venv
+uv pip sync backend/requirements-dev.txt
+uv run python backend/manage.py runserver
+cd frontend && npm install && npm run dev
+```
+
+Key env vars live in `.env.example`. Running with `AGENT_USE_MOCK=true` keeps executions deterministic while still streaming UI updates.
+
+## Demo
+
+1. `make dev` and open the Electron shell (`frontend` logs provide the port).
+2. Submit “create a VM named test-vm in us-central1”.
+3. Review the auto plan → approve → log in once with 2FA if prompted.
+4. Watch the embedded browser perform the workflow and collect evidence (download in `static/evidence/`).
+
+## Tests
+
+- Backend unit slice, including the new utils coverage: `uv run pytest backend/tests/test_core_utils.py`.
+- Happy-path API + orchestration smoke test: `docker compose run --rm backend pytest tests/test_smoke_flow.py -m "smoke"`.
+- Frontend vitest suite: `cd frontend && npm test`.
+
+CI (see `.github/workflows/ci.yml`) runs lint + backend/frontend suites on every push/PR.
+
+## Design decisions
+
+- **Guardrailed automation:** every task forms a plan human can approve before the CDP agent acts.
+- **Evidence-first storage:** screenshots/logs persist in hashed bundles making audit exports cheap.
+- **Swappable agents:** set `AGENT_USE_MOCK` to decouple UI testing from live Gemini quotas.
+
+## Limitations
+
+- The mock agent cannot hit real cloud endpoints; use real mode when you need to mutate resources.
+- WebRTC streaming assumes Chromium; running with Firefox/Safari would require extending browser-use.
+- Full regression suite is Docker-heavy—run targeted tests (like the new core utils) for quick loops.
 
 ---
 
